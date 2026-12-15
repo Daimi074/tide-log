@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c75">
+<title>驗潮記錄｜安裝說明</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--c:#0f4c75;--c2:#3282b8;--bg:#f4f6f8;--line:#d0d7de;--err:#c62828}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:#1b1f23;font-size:16px;line-height:1.6}
+header{background:var(--c);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;gap:12px}
+header img{width:44px;height:44px;border-radius:10px}
+header h1{font-size:20px;margin:0}
+main{padding:12px;max-width:760px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 8px;color:var(--c)}
+ol{margin:0;padding-left:1.4em}li{margin:4px 0}
+b.k{background:#eef5fb;border:1px solid #c9dff0;border-radius:6px;padding:0 6px;font-weight:600;white-space:nowrap}
+.open{display:block;text-align:center;background:var(--c);color:#fff;text-decoration:none;font-size:19px;padding:14px;border-radius:10px;margin:4px 0 12px}
+.warn{border-color:#f0c36d;background:#fff8e6}
+.warn h2{color:#8a5a00}
+.qr{text-align:center}.qr img{width:220px;max-width:70vw;image-rendering:pixelated}
+.muted{color:#666;font-size:14px}
+</style>
+</head>
+<body>
+<header><img src="icons/icon-192.png" alt=""><h1>驗潮記錄 安裝說明</h1></header>
+<main>
+  <a class="open" href="./">開啟驗潮記錄</a>
+  <p class="muted" style="margin-top:0">先按上面的按鈕打開，再照手機的步驟加到主畫面。不用上架商店，也不用帳號。</p>
+
+  <div class="card">
+    <h2>iPhone（一定要用 Safari）</h2>
+    <ol>
+      <li>用 <b class="k">Safari</b> 打開驗潮記錄（LINE 或 Chrome 裡打開的話，先點「用 Safari 開啟」）。</li>
+      <li>點下方的 <b class="k">分享</b>（方框加向上箭頭）。</li>
+      <li>往下滑，點 <b class="k">加入主畫面</b>，再點右上角 <b class="k">加入</b>。</li>
+      <li>之後從主畫面的「驗潮記錄」圖示打開就好。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>安卓（用 Chrome）</h2>
+    <ol>
+      <li>用 <b class="k">Chrome</b> 打開驗潮記錄。</li>
+      <li>點右上角 <b class="k">⋮</b> 選單。</li>
+      <li>點 <b class="k">安裝應用程式</b>（有的手機寫「加到主畫面」），再點 <b class="k">安裝</b>。</li>
+      <li>之後從桌面的「驗潮記錄」圖示打開就好。</li>
+    </ol>
+  </div>
+
+  <div class="card warn">
+    <h2>資料只存在你自己的手機</h2>
+    <ol>
+      <li>紀錄不會上傳，別人看不到，也不會自動傳給公司。做完請用 <b class="k">③ 結束匯出</b> 下載或分享 Excel。</li>
+      <li>換手機、刪掉圖示、或清除瀏覽器資料，紀錄會不見。請定期用 <b class="k">選單 → 備份全部資料</b>，備份檔可以在新手機用「從備份匯入」拿回來。</li>
+      <li>iPhone 的 Safari 和主畫面圖示是分開存的，在 Safari 裡填的紀錄不會出現在主畫面的 App 裡。請都從主畫面圖示打開。</li>
+      <li>第一次打開要有網路，之後沒網路（飛航模式）也能用。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>第一次用要設定</h2>
+    <ol>
+      <li><b class="k">選單 → 記錄紙標題</b>：輸入 Excel 和列印第一行要印的標題（例如公司名稱＋驗潮資料）。只要設一次。</li>
+      <li>有控制點檔的話，<b class="k">選單 → 控制點表 → 匯入 CSV</b>（每行：點名,高程）。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>有新版本時</h2>
+    <p style="margin:0">打開 App 時畫面下方會出現「有新版本了」，點 <b class="k">重新整理</b> 就好，紀錄不會不見。</p>
+  </div>
+
+  <div class="card qr">
+    <h2>分享給其他同事</h2>
+    <img src="qr.png" alt="安裝說明網址的 QR code">
+    <p class="muted">用手機相機掃這個 QR code，會打開這一頁。</p>
+  </div>
+</main>
+</body>
+</html>

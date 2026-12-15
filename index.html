@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c75">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="驗潮記錄">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>驗潮記錄</title>
+<style>
+:root{--c:#0f4c75;--c2:#3282b8;--bg:#f4f6f8;--line:#d0d7de;--err:#c62828;--ok:#2e7d32}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:#1b1f23;font-size:16px}
+header{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left));display:flex;align-items:center;gap:8px}
+header h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:transparent;color:#fff;border:1px solid #fff8;padding:6px 10px;border-radius:6px;font-size:15px}
+main{padding:10px;max-width:760px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.card h2{font-size:16px;margin:0 0 8px;color:var(--c)}
+label{display:block;font-size:13px;color:#555;margin-top:8px}
+input,select,textarea{width:100%;font-size:17px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--c2);border-color:var(--c2)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+button{font-size:16px;padding:10px 14px;border-radius:8px;border:1px solid var(--c);background:#fff;color:var(--c);cursor:pointer}
+button.pri{background:var(--c);color:#fff}
+button.danger{border-color:var(--err);color:var(--err)}
+button.big{width:100%;font-size:19px;padding:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.muted{color:#666;font-size:13px}
+.err{color:var(--err);font-size:14px;min-height:1em}
+.calc{font-size:15px;background:#eef5fb;border-radius:8px;padding:8px;margin-top:8px}
+.calc b{font-size:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 4px;text-align:center}
+th{background:#eef2f5;font-weight:600}
+summary{font-size:16px;font-weight:600;color:var(--c);cursor:pointer;padding:2px 0}
+summary .muted{font-weight:400}
+td.num{font-variant-numeric:tabular-nums}
+tr.edited td.t{color:#b26a00;font-weight:600}
+tr:active{background:#e3f2fd}
+.list-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list-item .info{flex:1;min-width:0}
+.list-item .info b{display:block}
+.hidden{display:none!important}
+dialog{border:none;border-radius:12px;padding:16px;width:min(94vw,480px)}
+dialog::backdrop{background:#0006}
+.tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:10px;background:#fff3e0;color:#b26a00;margin-left:4px}
+.seg{display:flex;border:1px solid var(--c);border-radius:8px;overflow:hidden;margin-top:6px}
+.seg button{flex:1;border:none;border-radius:0;padding:9px}
+.seg button.on{background:var(--c);color:#fff}
+.steps{display:flex;gap:4px;margin-bottom:10px}
+.steps button{flex:1;padding:8px 4px;font-size:14px;border-color:var(--line);color:#666}
+.steps button.on{background:var(--c);color:#fff;border-color:var(--c)}
+.sumbar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:14px}
+.sumbar span{flex:1;min-width:0}
+.sumbar button{padding:6px 10px;font-size:14px}
+.recbox{border:2px solid var(--c2)}
+.nextno{font-size:15px;color:var(--c);font-weight:600}
+input.bigin{font-size:26px;padding:12px;text-align:center;font-variant-numeric:tabular-nums}
+#finSum div{padding:4px 0;border-bottom:1px solid var(--line)}
+/* 列印用記錄紙 */
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  header,main,dialog{display:none!important}
+  #printArea{display:block}
+  @page{size:A4;margin:12mm}
+}
+.sheet{font-family:"標楷體","DFKai-SB","Noto Serif TC",serif;color:#000}
+.sheet h3{text-align:center;font-size:20px;margin:0 0 8px}
+.sheet .meta{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;flex-wrap:wrap;gap:4px 16px}
+.sheet table{font-size:13px}
+.sheet th,.sheet td{border:1px solid #000;padding:3px;position:static;background:#fff}
+.sheet td.gap{border:none;width:10px}
+.sheet .note{border:1px solid #000;margin-top:6px;padding:6px;font-size:13px;min-height:40px;white-space:pre-wrap}
+#updBar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;background:#1b1f23;color:#fff;border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px #0004}
+#updBar span{flex:1;font-size:15px}#updBar button{background:#fff;color:#1b1f23;border:none}
+@media print{#updBar{display:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <button id="btnBack" class="hidden" aria-label="返回">←</button>
+  <h1 id="title">驗潮記錄</h1>
+  <button id="btnSave">存檔</button>
+  <button id="btnMenu">選單</button>
+</header>
+
+<main>
+<!-- 紀錄清單 -->
+<section id="viewList">
+  <button class="pri big" id="btnNew">＋ 新增驗潮紀錄</button>
+  <div class="card" style="margin-top:10px">
+    <h2>紀錄清單</h2>
+    <div id="recList"></div>
+  </div>
+  <p class="muted">資料只存在這支手機的瀏覽器裡。清除瀏覽器資料會一併刪除，請定期用「選單 → 備份全部資料」。</p>
+</section>
+
+<!-- 單筆紀錄 -->
+<section id="viewRec" class="hidden">
+  <div class="steps" id="stepBar">
+    <button data-step="setup">① 設定</button><button data-step="record">② 記錄</button><button data-step="finish">③ 結束匯出</button>
+  </div>
+
+  <!-- ① 設定 -->
+  <div id="stepSetup">
+    <div class="card">
+      <h2>基本資料</h2>
+      <div class="row">
+        <div><label>日期</label><input type="date" id="fDate"></div>
+        <div><label>驗潮地點</label><input id="fPlace" placeholder="例：○○水庫"></div>
+      </div>
+      <label>備註（天氣、儀器、觀測者，可空白）</label>
+      <input id="fNote" placeholder="可空白">
+    </div>
+    <div class="card">
+      <h2>點位高程</h2>
+      <div class="row">
+        <div><label>驗潮站／點名</label><input id="fStation" placeholder="例：TP01" list="cpNames"></div>
+        <div><label>點位高程 (m)</label><input id="fElev" inputmode="decimal" placeholder="例：125.35"></div>
+      </div>
+      <datalist id="cpNames"></datalist>
+      <div class="btns"><button id="btnPickCP">從控制點表選點</button></div>
+      <p class="muted">看控制點報告，或自己輸入。潮位高程＝點位高程－水尺量距。</p>
+    </div>
+    <div class="card">
+      <h2>打稜鏡的高程</h2>
+      <div class="seg" id="segMode">
+        <button data-mode="z">用全站儀 Z 相減</button>
+        <button data-mode="gauge">直接輸入水尺量距</button>
+      </div>
+      <div id="boxBaseZ" class="hidden">
+        <label>點位上稜鏡的儀器 Z（現場假設高程）</label>
+        <input id="fBaseZ" inputmode="decimal" placeholder="例：32.5897">
+        <p class="muted">記錄時只要輸入水面點的儀器 Z，App 會算水尺量距＝點位 Z－水面 Z。</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>時間</h2>
+      <div class="row">
+        <div><label>起始時間</label><input type="time" id="fStart"></div>
+        <div><label>間隔 (分鐘)</label><input id="fInterval" inputmode="numeric"></div>
+        <div><label>小數位數</label><select id="fDec"><option>3</option><option selected>4</option></select></div>
+      </div>
+    </div>
+    <div class="err" id="recErr"></div>
+    <button class="pri big" id="btnGoRecord">開始記錄 →</button>
+  </div>
+
+  <!-- ② 記錄 -->
+  <div id="stepRecord" class="hidden">
+    <div class="sumbar"><span id="infoSum"></span><button id="btnEditSetup">改設定</button></div>
+    <div class="card recbox">
+      <div class="nextno" id="nextInfo"></div>
+      <label>時間</label><input type="time" id="eTime" class="bigin">
+      <label id="eValLabel">水尺量距 (m)</label><input id="eVal" inputmode="decimal" enterkeyhint="done" class="bigin">
+      <div class="calc" id="eCalc">—</div>
+      <input id="eNote" placeholder="這一筆的備註（可空白）" style="margin-top:8px">
+      <div class="err" id="eErr"></div>
+      <button class="pri big" id="btnAdd" style="margin-top:8px">記錄這一筆</button>
+    </div>
+    <div class="card">
+      <h2>已記錄 <span id="rowCount" class="muted"></span></h2>
+      <p class="muted">最新的在最上面。點一列可修改或刪除；橘色時間＝手動改過。</p>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>#</th><th>時間</th><th>水尺量距</th><th>潮位高程</th></tr></thead>
+        <tbody id="rowBody"></tbody>
+      </table>
+      </div>
+    </div>
+    <button class="big" id="btnGoFinish">結束記錄 →</button>
+  </div>
+
+  <!-- ③ 結束匯出 -->
+  <div id="stepFinish" class="hidden">
+    <div class="card">
+      <h2>這次的紀錄</h2>
+      <div id="finSum"></div>
+    </div>
+    <div class="card">
+      <h2>匯出</h2>
+      <div class="btns" style="flex-direction:column">
+        <button class="pri" id="btnXlsx">下載 Excel（潮位記錄紙）</button>
+        <button id="btnShare" class="hidden">分享 Excel…</button>
+        <button id="btnCsv">下載 CSV</button>
+        <button id="btnPrint">預覽／列印記錄紙</button>
+      </div>
+      <p class="muted">Excel 第 1 頁是潮位記錄紙，第 2 頁「原始輸入」保留儀器 Z 和手改時間。</p>
+    </div>
+    <div class="card">
+      <h2>其他</h2>
+      <div class="btns" style="flex-direction:column">
+        <button id="btnBackRecord">← 回去繼續記錄</button>
+        <button id="btnRetime">依起始時間重排全部時間</button>
+        <button class="danger" id="btnDelRec">刪除這筆紀錄</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- 編輯單列 -->
+<dialog id="dlgRow">
+  <h2 style="margin-top:0">修改第 <span id="dRowNo"></span> 筆</h2>
+  <label>時間</label><input type="time" id="dTime">
+  <label><input type="checkbox" id="dShift" style="width:auto"> 後面各筆時間一起依間隔順延</label>
+  <div id="dGaugeBox"><label>水尺量距 (m)</label><input id="dGauge" inputmode="decimal"></div>
+  <div id="dZBox"><label>水面點儀器 Z</label><input id="dWaterZ" inputmode="decimal">
+    <label>基準點儀器 Z（這一筆）</label><input id="dBaseZ" inputmode="decimal"></div>
+  <label>備註</label><input id="dNote">
+  <div class="calc" id="dCalc"></div>
+  <div class="err" id="dErr"></div>
+  <div class="btns">
+    <button class="pri" id="dSave">儲存</button>
+    <button id="dCancel">取消</button>
+    <button class="danger" id="dDel">刪除這筆</button>
+  </div>
+</dialog>
+
+<!-- 控制點表 -->
+<dialog id="dlgCP">
+  <h2 style="margin-top:0">控制點表</h2>
+  <p class="muted">可匯入 CSV（每行：點名,高程，可有標題列），或手動新增。選一個點帶入驗潮站與高程。</p>
+  <input id="cpFilter" placeholder="搜尋點名">
+  <div id="cpList" style="max-height:40vh;overflow:auto;margin-top:6px"></div>
+  <div class="row" style="margin-top:8px">
+    <input id="cpNewName" placeholder="點名">
+    <input id="cpNewElev" placeholder="高程" inputmode="decimal">
+    <button id="cpAdd" style="flex:0 0 auto">新增</button>
+  </div>
+  <div class="err" id="cpErr"></div>
+  <div class="btns">
+    <button id="cpImport">匯入 CSV</button>
+    <button id="cpClose" class="pri">關閉</button>
+  </div>
+  <input type="file" id="cpFile" accept=".csv,.txt,text/csv" class="hidden">
+</dialog>
+
+<!-- 選單 -->
+<dialog id="dlgMenu">
+  <h2 style="margin-top:0">選單</h2>
+  <div class="btns" style="flex-direction:column">
+    <button id="mCP">控制點表</button>
+    <button id="mTitle">記錄紙標題（Excel 和列印的第一行）</button>
+    <button id="mBackup">備份全部資料 (.json)</button>
+    <button id="mRestore">從備份匯入：.json 或 Excel（不覆蓋既有紀錄）</button>
+    <button id="mClose" class="pri">關閉</button>
+  </div>
+  <p class="muted" id="verInfo"></p>
+  <input type="file" id="restoreFile" accept=".json,.xlsx,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
+</dialog>
+
+<div id="printArea"></div>
+
+<!-- ===== 核心計算與檔案輸出（不碰畫面，可單獨測試） ===== -->
+<script id="core">
+const Core = (() => {
+  const VERSION = '1.3.0';
+  const DEFAULT_TITLE = '驗潮資料';
+  let COMPANY_TITLE = DEFAULT_TITLE;
+  const setTitle = t => { COMPANY_TITLE = String(t || '').trim() || DEFAULT_TITLE; };
+  const getTitle = () => COMPANY_TITLE;
+
+  function parseNum(s) {
+    if (s === null || s === undefined) return null;
+    const t = String(s).trim().replace(/，/g, '').replace(/,/g, '');
+    if (t === '' || !/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t)) return null;
+    const n = Number(t);
+    return Number.isFinite(n) ? n : null;
+  }
+  const round = (x, d) => { const f = Math.pow(10, d); return Math.round((x + Math.sign(x) * 1e-12) * f) / f; };
+  const fix = (x, d) => (x === null || x === undefined || !Number.isFinite(x)) ? '' : round(x, d).toFixed(d);
+
+  function parseTime(s) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '').trim());
+    if (!m) return null;
+    const h = +m[1], mi = +m[2];
+    if (h > 23 || mi > 59) return null;
+    return h * 60 + mi;
+  }
+  function fmtTime(min) {
+    min = ((min % 1440) + 1440) % 1440;
+    return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+  }
+  // 第 i 筆（0 起算）的預設時間
+  const autoTime = (start, interval, i) => fmtTime(parseTime(start) + interval * i);
+
+  // 一筆的水尺量距：直接輸入，或 基準點儀器Z − 水面點儀器Z
+  function gaugeOf(row) {
+    if (row.mode === 'z') {
+      if (!Number.isFinite(row.baseZ) || !Number.isFinite(row.waterZ)) return null;
+      return round(row.baseZ - row.waterZ, 6);
+    }
+    return Number.isFinite(row.gauge) ? row.gauge : null;
+  }
+  // 潮位高程 = 驗潮站高程 − 水尺量距
+  function tideOf(elev, gauge) {
+    if (!Number.isFinite(elev) || !Number.isFinite(gauge)) return null;
+    return round(elev - gauge, 6);
+  }
+
+  // 下一筆時間：最後一筆 + 間隔；沒有資料就用起始時間
+  function nextTime(rec) {
+    if (!rec.rows.length) return rec.start;
+    const last = parseTime(rec.rows[rec.rows.length - 1].time);
+    return last === null ? autoTime(rec.start, rec.interval, rec.rows.length) : fmtTime(last + rec.interval);
+  }
+  // 依起始時間＋間隔重排所有時間（清掉手改標記）
+  function retimeAll(rec) {
+    rec.rows.forEach((r, i) => { r.time = autoTime(rec.start, rec.interval, i); r.timeEdited = false; });
+  }
+  // 從第 idx 筆往後順延
+  function shiftFrom(rec, idx) {
+    const base = parseTime(rec.rows[idx].time);
+    for (let j = idx + 1; j < rec.rows.length; j++) {
+      rec.rows[j].time = fmtTime(base + rec.interval * (j - idx));
+    }
+  }
+
+  // 記錄紙：左欄先填前半，右欄後半
+  function splitColumns(n) {
+    const left = Math.ceil(n / 2);
+    return { left, right: n - left };
+  }
+
+  function rowsComputed(rec) {
+    return rec.rows.map((r, i) => {
+      const g = gaugeOf(r);
+      return { no: i + 1, time: r.time, gauge: g, tide: tideOf(rec.elev, g), note: r.note || '', raw: r };
+    });
+  }
+
+  function noteText(rec) {
+    const lines = [];
+    if (rec.note && rec.note.trim()) lines.push(rec.note.trim());
+    rowsComputed(rec).forEach(c => { if (c.note.trim()) lines.push(c.time + ' ' + c.note.trim()); });
+    if (rec.rows.some(r => r.mode === 'z')) lines.push('水尺量距由全站儀儀器 Z 相減求得（基準點Z－水面點Z），詳見「原始輸入」頁。');
+    return lines.join('\n');
+  }
+
+  // ---------- CSV ----------
+  function csvEscape(v) {
+    const s = v === null || v === undefined ? '' : String(v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCSV(rec) {
+    const d = rec.dec;
+    const out = [
+      ['日期', rec.date], ['驗潮地點', rec.place], ['驗潮站', rec.station], ['驗潮站高程(m)', fix(rec.elev, d)], [],
+      ['序', '時間', '時間手改', '輸入方式', '基準點儀器Z', '水面點儀器Z', '水尺量距(m)', '潮位高程(m)', '備註'],
+    ];
+    rowsComputed(rec).forEach(c => out.push([
+      c.no, c.time, c.raw.timeEdited ? '是' : '', c.raw.mode === 'z' ? '儀器Z' : '直接',
+      c.raw.mode === 'z' ? c.raw.baseZ : '', c.raw.mode === 'z' ? c.raw.waterZ : '',
+      fix(c.gauge, d), fix(c.tide, d), c.note]));
+    if (rec.note) out.push([], ['備註', rec.note]);
+    return '﻿' + out.map(r => r.map(csvEscape).join(',')).join('\r\n') + '\r\n';
+  }
+
+  // ---------- XLSX（自己組 Office Open XML + 不壓縮 ZIP，離線可用） ----------
+  const xmlEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const colName = c => { let s = ''; c++; while (c) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); } return s; };
+  const ref = (r, c) => colName(c) + (r + 1);
+
+  // 樣式編號（對應 styles.xml 的 cellXfs）
+  const S = { def: 0, title: 1, label: 2, hdr: 3, time: 4, num3: 5, num4: 6, text: 7, note: 8, val: 9, valnum3: 10, valnum4: 11, empty: 12 };
+
+  function stylesXml() {
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="2"><numFmt numFmtId="164" formatCode="0.000"/><numFmt numFmtId="165" formatCode="0.0000"/></numFmts>
+<fonts count="3"><font><sz val="12"/><name val="新細明體"/><family val="1"/><charset val="136"/></font><font><b/><sz val="16"/><name val="標楷體"/><family val="1"/><charset val="136"/></font><font><b/><sz val="12"/><name val="新細明體"/><family val="1"/><charset val="136"/></font></fonts>
+<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>
+<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border><border><left/><right/><top/><bottom style="thin"/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="13">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="2" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+<xf numFmtId="165" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+  }
+
+  // cells: Map "r,c" -> {v, t:'s'|'n'|'f', f, s}
+  function sheetXml(cells, opts) {
+    const rows = new Map();
+    for (const [k, cell] of cells) {
+      const [r, c] = k.split(',').map(Number);
+      if (!rows.has(r)) rows.set(r, []);
+      rows.get(r).push([c, cell]);
+    }
+    const rowKeys = [...rows.keys()].sort((a, b) => a - b);
+    let x = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">`;
+    if (opts.fitWidth) x += '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>';
+    x += '<sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="16.5"/>';
+    x += '<cols>' + opts.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols><sheetData>';
+    for (const r of rowKeys) {
+      const ht = opts.heights && opts.heights[r] ? ` ht="${opts.heights[r]}" customHeight="1"` : '';
+      x += `<row r="${r + 1}"${ht}>`;
+      for (const [c, cell] of rows.get(r).sort((a, b) => a[0] - b[0])) {
+        const a = ref(r, c), s = cell.s || 0;
+        if (cell.t === 'n' && Number.isFinite(cell.v)) x += `<c r="${a}" s="${s}"><v>${cell.v}</v></c>`;
+        else if (cell.t === 'f') x += `<c r="${a}" s="${s}"><f>${xmlEsc(cell.f)}</f>${Number.isFinite(cell.v) ? `<v>${cell.v}</v>` : ''}</c>`;
+        else if (cell.v !== undefined && cell.v !== null && cell.v !== '') x += `<c r="${a}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(cell.v)}</t></is></c>`;
+        else x += `<c r="${a}" s="${s}"/>`;
+      }
+      x += '</row>';
+    }
+    x += '</sheetData>';
+    if (opts.merges && opts.merges.length) x += `<mergeCells count="${opts.merges.length}">` + opts.merges.map(m => `<mergeCell ref="${m}"/>`).join('') + '</mergeCells>';
+    x += '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>';
+    if (opts.fitWidth) x += '<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>';
+    x += '</worksheet>';
+    return x;
+  }
+
+  // 第 1 頁：潮位記錄紙
+  function paperSheet(rec) {
+    const cells = new Map(), merges = [], heights = {};
+    const put = (r, c, cell) => cells.set(r + ',' + c, cell);
+    const d = rec.dec, numS = d === 3 ? S.num3 : S.num4;
+    put(0, 0, { v: COMPANY_TITLE, s: S.title }); merges.push('A1:G1'); heights[0] = 28;
+    put(1, 0, { v: '日期：', s: S.label }); put(1, 1, { v: rec.date || '', s: S.val }); put(1, 2, { s: S.val }); merges.push('B2:C2');
+    put(1, 4, { v: '驗潮地點：', s: S.label }); put(1, 5, { v: rec.place || '', s: S.val }); put(1, 6, { s: S.val }); merges.push('F2:G2');
+    put(2, 0, { v: '驗潮站高程(m)：', s: S.label }); merges.push('A3:B3');
+    put(2, 2, Number.isFinite(rec.elev) ? { v: round(rec.elev, 6), t: 'n', s: d === 3 ? S.valnum3 : S.valnum4 } : { v: '', s: S.val });
+    put(2, 4, { v: '驗潮站：', s: S.label }); put(2, 5, { v: rec.station || '', s: S.val }); put(2, 6, { s: S.val }); merges.push('F3:G3');
+    const H = 4; // 標題列（第 5 列）
+    ['時間', '水尺量距(m)', '潮位高程(m)'].forEach((h, i) => { put(H, i, { v: h, s: S.hdr }); put(H, i + 4, { v: h, s: S.hdr }); });
+    const comp = rowsComputed(rec);
+    const { left } = splitColumns(comp.length);
+    const nLines = Math.max(left, 1);
+    for (let i = 0; i < nLines; i++) {
+      [0, 4].forEach(c0 => {
+        const idx = c0 === 0 ? i : left + i;
+        const r = H + 1 + i, c = comp[idx];
+        if (c) {
+          put(r, c0, { v: c.time, s: S.time });
+          put(r, c0 + 1, Number.isFinite(c.gauge) ? { v: round(c.gauge, d), t: 'n', s: numS } : { v: '', s: S.empty });
+          put(r, c0 + 2, Number.isFinite(c.gauge) && Number.isFinite(rec.elev)
+            ? { t: 'f', f: `ROUND($C$3-${ref(r, c0 + 1)},${d})`, v: round(rec.elev - round(c.gauge, d), d), s: numS }
+            : { v: '', s: S.empty });
+        } else { put(r, c0, { s: S.empty }); put(r, c0 + 1, { s: S.empty }); put(r, c0 + 2, { s: S.empty }); }
+      });
+    }
+    const nr = H + 1 + nLines + 1;
+    put(nr, 0, { v: '備註', s: S.hdr });
+    put(nr, 1, { v: noteText(rec), s: S.note });
+    for (let c = 2; c <= 6; c++) put(nr, c, { s: S.note });
+    merges.push(`B${nr + 1}:G${nr + 1}`);
+    heights[nr] = Math.max(40, 16.5 * (noteText(rec).split('\n').length + 1));
+    return sheetXml(cells, { widths: [10, 14, 14, 2, 10, 14, 14], merges, heights, fitWidth: true });
+  }
+
+  // 第 2 頁：原始輸入（全部欄位，可追溯）
+  function rawSheet(rec) {
+    const cells = new Map();
+    const put = (r, c, cell) => cells.set(r + ',' + c, cell);
+    const meta = [['日期', rec.date], ['驗潮地點', rec.place], ['驗潮站', rec.station], ['驗潮站高程(m)', rec.elev], ['起始時間', rec.start], ['間隔(分)', rec.interval], ['App 版本', VERSION]];
+    meta.forEach(([k, v], i) => { put(i, 0, { v: k, s: S.label }); put(i, 1, typeof v === 'number' ? { v, t: 'n' } : { v: v || '' }); });
+    const H = meta.length + 1;
+    ['序', '時間', '時間手改', '輸入方式', '基準點儀器Z', '水面點儀器Z', '水尺量距(m)', '潮位高程(m)', '備註'].forEach((h, i) => put(H, i, { v: h, s: S.hdr }));
+    rowsComputed(rec).forEach((c, i) => {
+      const r = H + 1 + i, z = c.raw.mode === 'z';
+      put(r, 0, { v: c.no, t: 'n', s: S.text });
+      put(r, 1, { v: c.time, s: S.time });
+      put(r, 2, { v: c.raw.timeEdited ? '是' : '', s: S.text });
+      put(r, 3, { v: z ? '儀器Z' : '直接', s: S.text });
+      put(r, 4, z ? { v: c.raw.baseZ, t: 'n', s: S.num4 } : { s: S.empty });
+      put(r, 5, z ? { v: c.raw.waterZ, t: 'n', s: S.num4 } : { s: S.empty });
+      put(r, 6, Number.isFinite(c.gauge) ? { v: c.gauge, t: 'n', s: S.num4 } : { s: S.empty });
+      put(r, 7, Number.isFinite(c.tide) ? { v: c.tide, t: 'n', s: S.num4 } : { s: S.empty });
+      put(r, 8, { v: c.note, s: S.text });
+    });
+    return sheetXml(cells, { widths: [6, 8, 8, 8, 13, 13, 13, 13, 24] });
+  }
+
+  // CRC32 + 不壓縮 ZIP
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files) {
+    const enc = new TextEncoder(), parts = [], central = [];
+    let offset = 0;
+    const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+    for (const [name, content] of files) {
+      const nb = enc.encode(name), data = typeof content === 'string' ? enc.encode(content) : content, crc = crc32(data);
+      const common = [...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nb.length), ...u16(0)];
+      const local = new Uint8Array([...u32(0x04034b50), ...common]);
+      parts.push(local, nb, data);
+      central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...common, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset)]), nb);
+      offset += local.length + nb.length + data.length;
+    }
+    const cdSize = central.reduce((s, p) => s + p.length, 0);
+    const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cdSize), ...u32(offset), ...u16(0)]);
+    const all = [...parts, ...central, end], total = all.reduce((s, p) => s + p.length, 0), out = new Uint8Array(total);
+    let p = 0; for (const a of all) { out.set(a, p); p += a.length; }
+    return out;
+  }
+
+  function toXLSX(rec) {
+    const files = [
+      ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+      ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="潮位記錄紙" sheetId="1" r:id="rId1"/><sheet name="原始輸入" sheetId="2" r:id="rId2"/></sheets><calcPr fullCalcOnLoad="1"/></workbook>`],
+      ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+      ['xl/styles.xml', stylesXml()],
+      ['xl/worksheets/sheet1.xml', paperSheet(rec)],
+      ['xl/worksheets/sheet2.xml', rawSheet(rec)],
+    ];
+    return zip(files);
+  }
+
+  function fileBase(rec) {
+    // 檔名只用英數（部分 Android／Chrome 會把中文檔名變成 "download"），中文資訊都在檔案內容裡
+    const safe = s => String(s || '').replace(/[^A-Za-z0-9.-]+/g, '_').replace(/^_+|_+$/g, '');
+    return ['tide', safe((rec.date || '').replace(/-/g, '')), safe(rec.station), safe(rec.start.replace(':', ''))].filter(Boolean).join('_');
+  }
+
+  // 控制點 CSV：每行「點名,高程」，容許標題列、Tab、分號、空白分隔，多欄時取第一欄為點名、最後一個數字欄為高程
+  function parseControlCSV(text) {
+    const ok = [], bad = [];
+    text.replace(/^﻿/, '').split(/\r?\n/).forEach((line, i) => {
+      const t = line.trim(); if (!t) return;
+      const f = t.split(/[,\t;]|\s{2,}/).map(s => s.trim()).filter(s => s !== '');
+      if (f.length < 2) { bad.push(i + 1); return; }
+      const nums = f.slice(1).map(parseNum);
+      let elev = null; for (let k = nums.length - 1; k >= 0; k--) if (nums[k] !== null) { elev = nums[k]; break; }
+      if (elev === null) { if (i > 0) bad.push(i + 1); return; } // 第一行非數字視為標題
+      ok.push({ name: f[0], elev });
+    });
+    return { ok, bad };
+  }
+
+  function newRecord(today) {
+    return { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: today, place: '', station: '', elev: null,
+      start: '08:00', interval: 5, dec: 4, mode: 'gauge', baseZ: null, note: '', rows: [], created: new Date().toISOString(), updated: new Date().toISOString() };
+  }
+
+  // ---------- 讀 Excel (.xlsx)：本 App 匯出的檔，或用 Excel 另存過的 ----------
+  async function unzip(buf) {
+    const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), dec = new TextDecoder();
+    let e = -1; for (let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('不是 Excel (.xlsx) 檔');
+    const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const out = {};
+    for (let k = 0; k < n; k++) {
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), loff = dv.getUint32(p + 42, true);
+      const name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+      const ds = loff + 30 + dv.getUint16(loff + 26, true) + dv.getUint16(loff + 28, true);
+      const data = u8.subarray(ds, ds + csize);
+      if (/\.xml$|\.rels$/.test(name)) {
+        if (method === 0) out[name] = dec.decode(data);
+        else if (method === 8) {
+          if (typeof DecompressionStream === 'undefined') throw new Error('這個瀏覽器太舊，不能讀壓縮過的 Excel，請更新 Chrome');
+          const st = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          out[name] = await new Response(st).text();
+        }
+      }
+      p += 46 + nlen + xlen + clen;
+    }
+    return out;
+  }
+  const xmlUnesc = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, d) => String.fromCharCode(+d)).replace(/&amp;/g, '&');
+  const tText = x => xmlUnesc((x.match(/<t[^>]*>([\s\S]*?)<\/t>/g) || []).map(t => t.replace(/<t[^>]*>|<\/t>/g, '')).join(''));
+  function colIdx(ref) { const L = ref.match(/^[A-Z]+/)[0]; let c = 0; for (const ch of L) c = c * 26 + ch.charCodeAt(0) - 64; return c - 1; }
+  function readSheets(files) {
+    const sst = files['xl/sharedStrings.xml'] ? (files['xl/sharedStrings.xml'].match(/<si>[\s\S]*?<\/si>/g) || []).map(tText) : [];
+    const wb = files['xl/workbook.xml'] || '', rels = files['xl/_rels/workbook.xml.rels'] || '';
+    const sheets = [];
+    (wb.match(/<sheet [^>]*>/g) || []).forEach(tag => {
+      const name = xmlUnesc((tag.match(/name="([^"]*)"/) || [])[1] || '');
+      const rid = (tag.match(/r:id="([^"]*)"/) || [])[1];
+      const rel = (rels.match(new RegExp('<Relationship [^>]*Id="' + rid + '"[^>]*>')) || [''])[0];
+      let target = (rel.match(/Target="([^"]*)"/) || [])[1] || ''; target = target.replace(/^\/?xl\//, '').replace(/^\//, '');
+      const xml = files['xl/' + target]; if (!xml) return;
+      const grid = [];
+      (xml.match(/<c [^>]*?(\/>|>[\s\S]*?<\/c>)/g) || []).forEach(c => {
+        const r = (c.match(/ r="([A-Z]+)(\d+)"/)); if (!r) return;
+        const row = +r[2] - 1, col = colIdx(r[1]), t = (c.match(/ t="([^"]*)"/) || [])[1];
+        const v = (c.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+        let val = null;
+        if (t === 's') val = sst[+v] ?? null; else if (t === 'inlineStr') val = tText(c); else if (t === 'str') val = v !== undefined ? xmlUnesc(v) : null;
+        else if (v !== undefined) val = Number(v);
+        (grid[row] = grid[row] || [])[col] = val;
+      });
+      sheets.push({ name, grid });
+    });
+    return sheets;
+  }
+  // Excel 的時間可能是文字 "9:15" 或小數 (0.385…)
+  function cellTime(v) {
+    if (typeof v === 'number' && v >= 0 && v < 1) return fmtTime(Math.round(v * 1440));
+    if (typeof v === 'number' && v >= 1 && v < 2) return fmtTime(Math.round((v - 1) * 1440));
+    const m = /(\d{1,2}):(\d{2})/.exec(String(v ?? '')); return m ? fmtTime(+m[1] * 60 + +m[2]) : null;
+  }
+  function cellDate(v) {
+    if (typeof v === 'number' && v > 20000) { const d = new Date(Date.UTC(1899, 11, 30) + v * 864e5); return d.toISOString().slice(0, 10); }
+    const s = String(v ?? '').trim(); let m = /(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(s);
+    if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    m = /^(\d{3})(\d{2})(\d{2})$/.exec(s) || /(\d{2,3})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(s); // 民國
+    if (m) return `${+m[1] + 1911}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    return '';
+  }
+  const norm = v => String(v ?? '').replace(/[\s:：()（）]/g, '');
+  // 從一個工作表找出基本資料與每筆資料
+  function sheetToRecord(sh) {
+    const g = sh.grid, meta = {};
+    const labelOf = k => ({ '日期': 'date', '驗潮地點': 'place', '驗潮站': 'station', '驗潮站高程m': 'elev', '驗潮站高程': 'elev', '起始時間': 'start', '間隔分': 'interval' })[k];
+    g.forEach(row => (row || []).forEach((v, c) => {
+      const key = labelOf(norm(v)); if (!key || meta[key] !== undefined) return;
+      for (let k = c + 1; k < Math.min(row.length, c + 3); k++) { const w = row[k]; if (w !== undefined && w !== null && w !== '' && !labelOf(norm(w))) { meta[key] = w; break; } }
+    }));
+    // 標題列：同一列有「時間」與「水尺量距」
+    let hr = -1, blocks = [];
+    for (let r = 0; r < g.length && hr < 0; r++) {
+      const row = g[r] || [];
+      row.forEach((v, c) => { if (norm(v) === '時間') { const b = { t: c }; for (let k = c + 1; k < Math.min(row.length, c + 10); k++) {
+        const h = norm(row[k]); if (h === '時間') break;
+        if (h.startsWith('水尺量距')) b.g = k; else if (h.startsWith('基準點儀器Z')) b.bz = k; else if (h.startsWith('水面點儀器Z')) b.wz = k; else if (h === '備註') b.n = k; else if (h === '時間手改') b.te = k; }
+        if (b.g !== undefined || b.wz !== undefined) blocks.push(b); } });
+      if (blocks.length) hr = r;
+    }
+    if (hr < 0) return null;
+    const rows = [];
+    blocks.forEach(b => { for (let r = hr + 1; r < g.length; r++) {
+      const row = g[r] || [], t = cellTime(row[b.t]); if (!t) continue;
+      const bz = b.bz !== undefined ? parseNum(row[b.bz]) : null, wz = b.wz !== undefined ? parseNum(row[b.wz]) : null, ga = b.g !== undefined ? parseNum(row[b.g]) : null;
+      let x;
+      if (bz !== null && wz !== null) x = { mode: 'z', baseZ: bz, waterZ: wz };
+      else if (ga !== null) x = { mode: 'gauge', gauge: ga };
+      else continue;
+      rows.push(Object.assign(x, { time: t, timeEdited: b.te !== undefined && String(row[b.te] ?? '') === '是', note: b.n !== undefined ? String(row[b.n] ?? '').trim() : '' }));
+    } });
+    if (!rows.length) return null;
+    const rec = newRecord(cellDate(meta.date) || '');
+    rec.place = String(meta.place ?? '').trim(); rec.station = String(meta.station ?? '').trim(); rec.elev = parseNum(meta.elev);
+    rec.start = cellTime(meta.start) || rows[0].time; const iv = parseInt(meta.interval, 10); if (iv > 0) rec.interval = iv;
+    rec.rows = rows; rec.mode = rows[rows.length - 1].mode; if (rec.mode === 'z') rec.baseZ = rows[rows.length - 1].baseZ;
+    rec.note = '由 Excel 匯入：' + sh.name;
+    return rec;
+  }
+  // 一個 xlsx 只取一筆紀錄：優先「原始輸入」頁（資料最完整），其次第一個讀得到的頁
+  async function recordFromXLSX(buf) {
+    const sheets = readSheets(await unzip(buf));
+    const order = [...sheets].sort((a, b) => (b.name === '原始輸入') - (a.name === '原始輸入'));
+    for (const sh of order) { const r = sheetToRecord(sh); if (r) {
+      const paper = sheets.find(x => x !== sh && sheetToRecord(x)); // 原始輸入缺的基本資料從記錄紙補
+      if (paper) { const p = sheetToRecord(paper); ['date', 'place', 'station'].forEach(k => { if (!r[k]) r[k] = p[k]; }); if (r.elev === null) r.elev = p.elev; }
+      return r; } }
+    return null;
+  }
+
+  return { VERSION, DEFAULT_TITLE, setTitle, getTitle, parseNum, round, fix, parseTime, fmtTime, autoTime, gaugeOf, tideOf, nextTime, retimeAll, shiftFrom,
+    splitColumns, rowsComputed, noteText, toCSV, toXLSX, crc32, zip, fileBase, parseControlCSV, newRecord, unzip, readSheets, sheetToRecord, recordFromXLSX };
+})();
+if (typeof module !== 'undefined') module.exports = Core;
+</script>
+
+<!-- ===== 畫面 ===== -->
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const KEY = 'tideApp.v1', CPKEY = 'tideApp.cp.v1', TITLEKEY = 'tideApp.title.v1';
+let db = load(KEY, { records: [] });
+let cps = load(CPKEY, []);
+let cur = null, editIdx = -1;
+
+function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v || d; } catch { return d; } }
+function save() {
+  if (cur) cur.updated = new Date().toISOString();
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { alert('儲存失敗（手機空間或瀏覽器限制）：' + e.message + '\n請立刻用 選單→備份全部資料。'); }
+}
+function saveCP() { localStorage.setItem(CPKEY, JSON.stringify(cps)); renderCPNames(); }
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- 清單 ----------
+function showList() {
+  cur = null;
+  $('viewList').classList.remove('hidden'); $('viewRec').classList.add('hidden');
+  $('btnBack').classList.add('hidden'); $('title').textContent = '驗潮記錄';
+  const recs = [...db.records].sort((a, b) => (b.date + b.updated).localeCompare(a.date + a.updated));
+  $('recList').innerHTML = recs.length ? recs.map(r => `<div class="list-item" data-id="${r.id}">
+      <div class="info"><b>${esc(r.date)}　${esc(r.place || '（未填地點）')}</b>
+      <span class="muted">${esc(r.station || '')} 高程 ${r.elev ?? '—'}・${r.rows.length} 筆${r.rows.length ? '・' + esc(r.rows[0].time) + '～' + esc(r.rows[r.rows.length - 1].time) : ''}</span></div>
+      <button>開啟</button></div>`).join('') : '<p class="muted">還沒有紀錄。</p>';
+  $('recList').querySelectorAll('.list-item').forEach(el => el.onclick = () => openRec(el.dataset.id));
+}
+$('btnNew').onclick = () => {
+  const r = Core.newRecord(today());
+  const last = [...db.records].sort((a, b) => b.updated.localeCompare(a.updated))[0];
+  if (last) { r.place = last.place; r.station = last.station; r.elev = last.elev; r.interval = last.interval; r.dec = last.dec; r.mode = last.mode; r.baseZ = last.baseZ; }
+  if (!last) r.mode = 'z';
+  const now = new Date(); r.start = Core.fmtTime(now.getHours() * 60 + Math.ceil(now.getMinutes() / 5) * 5);
+  db.records.push(r); save(); openRec(r.id);
+};
+$('btnBack').onclick = showList;
+
+// ---------- 單筆紀錄 ----------
+function openRec(id) {
+  cur = db.records.find(r => r.id === id); if (!cur) return showList();
+  $('viewList').classList.add('hidden'); $('viewRec').classList.remove('hidden'); $('btnBack').classList.remove('hidden');
+  $('fDate').value = cur.date; $('fPlace').value = cur.place; $('fStation').value = cur.station;
+  $('fElev').value = cur.elev ?? ''; $('fStart').value = cur.start; $('fInterval').value = cur.interval;
+  $('fDec').value = String(cur.dec); $('fBaseZ').value = cur.baseZ ?? ''; $('fNote').value = cur.note;
+  setMode(cur.mode, false); renderRec(); goStep(cur.rows.length ? 'record' : 'setup');
+}
+function setMode(m, persist = true) {
+  if (persist) { cur.mode = m; save(); }
+  $('segMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('boxBaseZ').classList.toggle('hidden', m !== 'z');
+  $('eValLabel').textContent = m === 'z' ? '水面點儀器 Z' : '水尺量距 (m)';
+  updCalc();
+}
+$('segMode').querySelectorAll('button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
+function bindField(id, key, conv) {
+  $(id).addEventListener('input', () => {
+    const v = conv ? conv($(id).value) : $(id).value;
+    cur[key] = v; save(); validateRec(); renderRows(); updCalc(); $('title').textContent = (cur.place || '驗潮紀錄');
+  });
+}
+bindField('fDate', 'date'); bindField('fPlace', 'place'); bindField('fStation', 'station'); bindField('fNote', 'note');
+bindField('fElev', 'elev', Core.parseNum); bindField('fBaseZ', 'baseZ', Core.parseNum);
+bindField('fStart', 'start'); bindField('fInterval', 'interval', v => { const n = parseInt(v, 10); return n > 0 && n <= 720 ? n : 5; });
+bindField('fDec', 'dec', v => parseInt(v, 10));
+$('fStation').addEventListener('change', () => {
+  const cp = cps.find(c => c.name === cur.station);
+  if (cp && cur.elev !== cp.elev) { cur.elev = cp.elev; $('fElev').value = cp.elev; save(); renderRec(); }
+});
+
+function validateRec() {
+  const m = [];
+  if ($('fElev').value.trim() && cur.elev === null) m.push('驗潮站高程不是有效數字');
+  if (!$('fElev').value.trim()) m.push('尚未輸入驗潮站高程（潮位會空白）');
+  if (cur.mode === 'z' && cur.baseZ === null) m.push('儀器 Z 模式要先輸入基準點儀器 Z');
+  if (Core.parseTime(cur.start) === null) m.push('起始時間格式不對');
+  $('recErr').textContent = m.join('；'); infoSum();
+}
+
+function renderRec() { $('title').textContent = cur.place || '驗潮紀錄'; validateRec(); renderRows(); prepNext(); }
+function infoSum() { $('infoSum').textContent = `${cur.station || '點位'} 高程 ${cur.elev ?? '—'}${cur.mode === 'z' ? '・稜鏡Z ' + (cur.baseZ ?? '—') : ''}・每 ${cur.interval} 分`; }
+function setupProblems() {
+  const m = [];
+  if (cur.elev === null) m.push('請輸入點位高程');
+  if (cur.mode === 'z' && cur.baseZ === null) m.push('請輸入點位上稜鏡的儀器 Z');
+  if (Core.parseTime(cur.start) === null) m.push('請設定起始時間');
+  return m;
+}
+function goStep(st) {
+  if (st !== 'setup') { const m = setupProblems(); if (m.length) { st = 'setup'; $('recErr').textContent = m.join('；'); } }
+  if (st === 'finish' && !cur.rows.length) { alert('還沒有記錄任何一筆'); st = 'record'; }
+  ['setup', 'record', 'finish'].forEach(k => $('step' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== st));
+  $('stepBar').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.step === st));
+  if (st === 'record') { infoSum(); prepNext(); setTimeout(() => $('eVal').focus(), 50); }
+  if (st === 'finish') renderFinish();
+  window.scrollTo(0, 0);
+}
+function renderFinish() {
+  const comp = Core.rowsComputed(cur), d = cur.dec, tides = comp.map(c => c.tide).filter(Number.isFinite);
+  const line = (k, v) => `<div><span class="muted">${k}</span>　<b>${esc(v)}</b></div>`;
+  $('finSum').innerHTML = line('日期／地點', `${cur.date}　${cur.place || '（未填）'}`) + line('點位', `${cur.station || '—'}　高程 ${cur.elev ?? '—'}`)
+    + line('筆數', `${comp.length} 筆　${comp[0].time}～${comp[comp.length - 1].time}`)
+    + (tides.length ? line('潮位範圍', `${Core.fix(Math.min(...tides), d)}～${Core.fix(Math.max(...tides), d)} m`) : '');
+}
+$('stepBar').querySelectorAll('button').forEach(b => b.onclick = () => goStep(b.dataset.step));
+$('btnGoRecord').onclick = () => goStep('record');
+$('btnEditSetup').onclick = () => goStep('setup');
+$('btnGoFinish').onclick = () => goStep('finish');
+$('btnBackRecord').onclick = () => goStep('record');
+function prepNext() {
+  $('eTime').value = Core.nextTime(cur); $('eVal').value = ''; $('eNote').value = ''; $('eErr').textContent = '';
+  $('nextInfo').textContent = `第 ${cur.rows.length + 1} 筆`; updCalc();
+}
+function updCalc() {
+  if (!cur) return;
+  const v = Core.parseNum($('eVal').value), d = cur.dec;
+  if (v === null) { $('eCalc').innerHTML = $('eVal').value.trim() ? '<span class="err">不是有效數字</span>' : '輸入後這裡會顯示計算結果'; return; }
+  const row = cur.mode === 'z' ? { mode: 'z', baseZ: cur.baseZ, waterZ: v } : { mode: 'gauge', gauge: v };
+  const g = Core.gaugeOf(row), t = Core.tideOf(cur.elev, g);
+  let h = '';
+  if (cur.mode === 'z') h += g === null ? '缺基準點儀器 Z<br>' : `水尺量距 = ${cur.baseZ} − ${v} = <b>${Core.fix(g, d)}</b> m<br>`;
+  h += t === null ? '潮位：缺驗潮站高程' : `潮位高程 = ${cur.elev} − ${Core.fix(g, d)} = <b>${Core.fix(t, d)}</b> m`;
+  if (g !== null && (g < -5 || g > 50)) h += '<br><span class="err">水尺量距看起來異常，請確認</span>';
+  $('eCalc').innerHTML = h;
+}
+$('eVal').addEventListener('input', updCalc);
+$('eVal').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addRow(); } });
+$('btnAdd').onclick = addRow;
+function addRow() {
+  const v = Core.parseNum($('eVal').value), t = $('eTime').value;
+  if (Core.parseTime(t) === null) return $('eErr').textContent = '時間格式不對';
+  if (v === null) return $('eErr').textContent = '請輸入有效數字';
+  if (cur.mode === 'z' && cur.baseZ === null) return $('eErr').textContent = '請先在基本資料輸入基準點儀器 Z';
+  const auto = Core.nextTime(cur);
+  const row = cur.mode === 'z' ? { mode: 'z', baseZ: cur.baseZ, waterZ: v } : { mode: 'gauge', gauge: v };
+  Object.assign(row, { time: t, timeEdited: t !== auto, note: $('eNote').value.trim(), at: new Date().toISOString() });
+  cur.rows.push(row); save(); renderRows(); prepNext(); $('eVal').focus();
+}
+function renderRows() {
+  const d = cur.dec;
+  $('rowCount').textContent = `${cur.rows.length} 筆`;
+  $('rowBody').innerHTML = Core.rowsComputed(cur).map((c, i) => `<tr data-i="${i}" class="${c.raw.timeEdited ? 'edited' : ''}">
+    <td>${c.no}</td><td class="t">${esc(c.time)}${c.note ? ' *' : ''}</td><td class="num">${Core.fix(c.gauge, d)}</td>
+    <td class="num">${Core.fix(c.tide, d)}</td></tr>`).reverse().join('');
+  $('rowBody').querySelectorAll('tr').forEach(tr => tr.onclick = () => editRow(+tr.dataset.i));
+}
+$('btnRetime').onclick = () => {
+  if (!cur.rows.length) return;
+  if (!confirm(`把 ${cur.rows.length} 筆時間全部改成 ${cur.start} 起每 ${cur.interval} 分鐘？手動改過的時間也會被重排。`)) return;
+  Core.retimeAll(cur); save(); renderRows(); prepNext(); renderFinish();
+};
+
+// ---------- 編輯單列 ----------
+function editRow(i) {
+  editIdx = i; const r = cur.rows[i];
+  $('dRowNo').textContent = i + 1; $('dTime').value = r.time; $('dShift').checked = false; $('dNote').value = r.note || '';
+  $('dGaugeBox').classList.toggle('hidden', r.mode === 'z'); $('dZBox').classList.toggle('hidden', r.mode !== 'z');
+  $('dGauge').value = r.gauge ?? ''; $('dWaterZ').value = r.waterZ ?? ''; $('dBaseZ').value = r.baseZ ?? '';
+  $('dErr').textContent = ''; dCalc(); $('dlgRow').showModal();
+}
+function dRowDraft() {
+  const r = cur.rows[editIdx];
+  return r.mode === 'z' ? { mode: 'z', baseZ: Core.parseNum($('dBaseZ').value), waterZ: Core.parseNum($('dWaterZ').value) } : { mode: 'gauge', gauge: Core.parseNum($('dGauge').value) };
+}
+function dCalc() { const g = Core.gaugeOf(dRowDraft()); $('dCalc').innerHTML = `水尺量距 <b>${Core.fix(g, cur.dec) || '—'}</b>　潮位 <b>${Core.fix(Core.tideOf(cur.elev, g), cur.dec) || '—'}</b>`; }
+['dGauge', 'dWaterZ', 'dBaseZ'].forEach(id => $(id).addEventListener('input', dCalc));
+$('dCancel').onclick = () => $('dlgRow').close();
+$('dSave').onclick = () => {
+  const draft = dRowDraft(), t = $('dTime').value;
+  if (Core.parseTime(t) === null) return $('dErr').textContent = '時間格式不對';
+  if (Core.gaugeOf(draft) === null) return $('dErr').textContent = '數值不完整或不是有效數字';
+  const r = cur.rows[editIdx];
+  if (r.time !== t) r.timeEdited = true;
+  Object.assign(r, draft, { time: t, note: $('dNote').value.trim() });
+  if ($('dShift').checked) Core.shiftFrom(cur, editIdx);
+  save(); renderRows(); prepNext(); $('dlgRow').close();
+};
+$('dDel').onclick = () => {
+  if (!confirm(`刪除第 ${editIdx + 1} 筆（${cur.rows[editIdx].time}）？`)) return;
+  cur.rows.splice(editIdx, 1); save(); renderRows(); prepNext(); $('dlgRow').close();
+};
+
+// ---------- 輸出 ----------
+function download(name, data, type) {
+  const blob = new Blob([data], { type }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+function preCheck() {
+  if (!cur.rows.length) { alert('還沒有任何一筆資料'); return false; }
+  if (cur.elev === null && !confirm('尚未輸入驗潮站高程，潮位欄會空白。仍要輸出？')) return false;
+  return true;
+}
+const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+$('btnXlsx').onclick = () => { if (preCheck()) download(Core.fileBase(cur) + '.xlsx', Core.toXLSX(cur), XLSX_TYPE); };
+$('btnCsv').onclick = () => { if (preCheck()) download(Core.fileBase(cur) + '.csv', Core.toCSV(cur), 'text/csv;charset=utf-8'); };
+if (navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.xlsx', { type: XLSX_TYPE })] })) {
+  $('btnShare').classList.remove('hidden');
+  $('btnShare').onclick = async () => {
+    if (!preCheck()) return;
+    const f = new File([Core.toXLSX(cur)], Core.fileBase(cur) + '.xlsx', { type: XLSX_TYPE });
+    try { await navigator.share({ files: [f], title: f.name }); } catch (e) { if (e.name !== 'AbortError') alert('分享失敗：' + e.message); }
+  };
+}
+$('btnPrint').onclick = () => { if (!preCheck()) return; buildPrint(); window.print(); };
+function buildPrint() {
+  const comp = Core.rowsComputed(cur), d = cur.dec, { left } = Core.splitColumns(comp.length);
+  const cell = c => c ? `<td>${esc(c.time)}</td><td>${Core.fix(c.gauge, d)}</td><td>${Core.fix(c.tide, d)}</td>` : '<td></td><td></td><td></td>';
+  let rows = ''; for (let i = 0; i < left; i++) rows += `<tr>${cell(comp[i])}<td class="gap"></td>${cell(comp[left + i])}</tr>`;
+  $('printArea').innerHTML = `<div class="sheet"><h3>${esc(Core.getTitle())}</h3>
+    <div class="meta"><span>日期：${esc(cur.date)}</span><span>驗潮地點：${esc(cur.place)}</span><span>驗潮站：${esc(cur.station)}</span><span>驗潮站高程：${Core.fix(cur.elev, d)} m</span></div>
+    <table><thead><tr><th>時間</th><th>水尺量距(m)</th><th>潮位高程(m)</th><th class="gap" style="border:none"></th><th>時間</th><th>水尺量距(m)</th><th>潮位高程(m)</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="note"><b>備註：</b>\n${esc(Core.noteText(cur))}</div></div>`;
+}
+$('btnDelRec').onclick = () => {
+  if (!confirm(`刪除「${cur.date} ${cur.place}」共 ${cur.rows.length} 筆？刪除前建議先下載 Excel 或備份。`)) return;
+  if (cur.rows.length && prompt('確定刪除請輸入：刪除') !== '刪除') return;
+  db.records = db.records.filter(r => r !== cur); save(); showList();
+};
+
+// ---------- 控制點表 ----------
+function renderCPNames() { $('cpNames').innerHTML = cps.map(c => `<option value="${esc(c.name)}">${c.elev}</option>`).join(''); }
+function renderCP() {
+  const f = $('cpFilter').value.trim().toLowerCase();
+  const list = cps.filter(c => c.name.toLowerCase().includes(f));
+  $('cpList').innerHTML = list.length ? list.map(c => `<div class="list-item"><div class="info"><b>${esc(c.name)}</b><span class="muted">${c.elev}</span></div>
+    ${cur ? `<button data-pick="${esc(c.name)}">帶入</button>` : ''}<button class="danger" data-del="${esc(c.name)}">刪</button></div>`).join('') : '<p class="muted">沒有控制點。</p>';
+  $('cpList').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
+    const c = cps.find(x => x.name === b.dataset.pick);
+    cur.station = c.name; cur.elev = c.elev; $('fStation').value = c.name; $('fElev').value = c.elev; save(); renderRec(); $('dlgCP').close();
+  });
+  $('cpList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    if (!confirm(`從控制點表刪除 ${b.dataset.del}？（已記錄的紀錄不受影響）`)) return;
+    cps = cps.filter(x => x.name !== b.dataset.del); saveCP(); renderCP();
+  });
+}
+function openCP() { $('cpFilter').value = ''; $('cpErr').textContent = ''; renderCP(); $('dlgCP').showModal(); }
+$('btnPickCP').onclick = openCP; $('cpFilter').oninput = renderCP; $('cpClose').onclick = () => $('dlgCP').close();
+$('cpAdd').onclick = () => {
+  const n = $('cpNewName').value.trim(), e = Core.parseNum($('cpNewElev').value);
+  if (!n || e === null) return $('cpErr').textContent = '請輸入點名與有效高程';
+  const ex = cps.find(c => c.name === n);
+  if (ex && !confirm(`${n} 已存在（${ex.elev}），改成 ${e}？`)) return;
+  if (ex) ex.elev = e; else cps.push({ name: n, elev: e });
+  $('cpNewName').value = ''; $('cpNewElev').value = ''; $('cpErr').textContent = ''; saveCP(); renderCP();
+};
+$('cpImport').onclick = () => $('cpFile').click();
+$('cpFile').onchange = async () => {
+  const file = $('cpFile').files[0]; if (!file) return;
+  const { ok, bad } = Core.parseControlCSV(await file.text()); $('cpFile').value = '';
+  if (!ok.length) return $('cpErr').textContent = '檔案裡找不到「點名,高程」格式的資料';
+  const changed = ok.filter(p => { const ex = cps.find(c => c.name === p.name); return ex && ex.elev !== p.elev; });
+  const added = ok.filter(p => !cps.find(c => c.name === p.name));
+  let msg = `讀到 ${ok.length} 點：新增 ${added.length}、高程不同 ${changed.length}` + (bad.length ? `、無法讀取的行 ${bad.slice(0, 8).join(',')}${bad.length > 8 ? '…' : ''}` : '');
+  const overwrite = changed.length ? confirm(msg + `\n\n高程不同的點（例：${changed.slice(0, 3).map(p => p.name).join('、')}）要用檔案的值更新嗎？\n按「取消」＝只新增、不改舊的。`) : (confirm(msg + '\n\n匯入？') || null);
+  if (overwrite === null) return;
+  added.forEach(p => cps.push(p));
+  if (overwrite) changed.forEach(p => { cps.find(c => c.name === p.name).elev = p.elev; });
+  saveCP(); renderCP(); $('cpErr').textContent = '已匯入';
+};
+
+// ---------- 選單、備份 ----------
+$('btnMenu').onclick = () => { $('verInfo').textContent = `版本 ${Core.VERSION}・${db.records.length} 筆紀錄・${cps.length} 個控制點`; $('dlgMenu').showModal(); };
+$('mClose').onclick = () => $('dlgMenu').close();
+$('mCP').onclick = () => { $('dlgMenu').close(); openCP(); };
+$('btnSave').onclick = () => { save(); $('mBackup').onclick(); };
+$('mBackup').onclick = () => {
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+  download(`tide_backup_${stamp}.json`, JSON.stringify({ app: 'tide', version: Core.VERSION, exported: new Date().toISOString(), records: db.records, controlPoints: cps }, null, 1), 'application/json');
+};
+$('mRestore').onclick = () => $('restoreFile').click();
+$('restoreFile').onchange = async () => {
+  const f = $('restoreFile').files[0]; if (!f) return; $('restoreFile').value = '';
+  if (/\.xlsx$/i.test(f.name) || f.type === XLSX_TYPE) {
+    let rec; try { rec = await Core.recordFromXLSX(await f.arrayBuffer()); } catch (e) { return alert('讀不到這個 Excel：' + e.message); }
+    if (!rec) return alert('這個 Excel 裡找不到「時間」和「水尺量距」欄位的資料');
+    if (!rec.date) rec.date = today();
+    const z = rec.rows.filter(r => r.mode === 'z').length;
+    if (!confirm(`從 Excel 讀到 1 筆紀錄：\n日期 ${rec.date}　地點 ${rec.place || '（空白）'}\n驗潮站 ${rec.station || '（空白）'}　高程 ${rec.elev ?? '（空白，要自己補）'}\n${rec.rows.length} 筆資料，${rec.rows[0].time}～${rec.rows[rec.rows.length - 1].time}${z ? `（其中 ${z} 筆有儀器 Z）` : ''}\n\n會新增成一筆紀錄，不會改到既有資料。匯入？`)) return;
+    db.records.push(rec); save(); $('dlgMenu').close(); openRec(rec.id); return;
+  }
+  let data; try { data = JSON.parse(await f.text()); } catch { return alert('不是有效的備份檔'); }
+  if (data.app !== 'tide' || !Array.isArray(data.records)) return alert('不是驗潮 App 的備份檔');
+  const ids = new Set(db.records.map(r => r.id));
+  const newRecs = data.records.filter(r => !ids.has(r.id)), dup = data.records.length - newRecs.length;
+  const newCps = (data.controlPoints || []).filter(p => !cps.find(c => c.name === p.name));
+  if (!confirm(`備份內有 ${data.records.length} 筆紀錄：新增 ${newRecs.length}，已存在略過 ${dup}；控制點新增 ${newCps.length}。\n既有資料不會被覆蓋。匯入？`)) return;
+  db.records.push(...newRecs); cps.push(...newCps); save(); saveCP(); $('dlgMenu').close(); showList();
+};
+
+Core.setTitle(localStorage.getItem(TITLEKEY));
+$('mTitle').onclick = () => {
+  const t = prompt('Excel 和列印記錄紙第一行的標題（例如公司名稱＋驗潮資料）。留空就用「' + Core.DEFAULT_TITLE + '」。', localStorage.getItem(TITLEKEY) || '');
+  if (t === null) return;
+  if (t.trim()) localStorage.setItem(TITLEKEY, t.trim()); else localStorage.removeItem(TITLEKEY);
+  Core.setTitle(t); alert('記錄紙標題：' + Core.getTitle());
+};
+// 請瀏覽器不要自動清掉這支手機的資料（安卓 Chrome 有效；iPhone 加到主畫面後本來就保留）
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+renderCPNames(); showList();
+})();
+</script>
+<div id="updBar" class="hidden"><span>有新版本了，資料不會不見。</span><button id="updGo">重新整理</button></div>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    let reg; try { reg = await navigator.serviceWorker.register('sw.js'); } catch (e) { console.warn('SW 註冊失敗', e); return; }
+    const bar = document.getElementById('updBar');
+    const show = w => { bar.classList.remove('hidden'); document.getElementById('updGo').onclick = () => { bar.querySelector('span').textContent = '更新中…'; w.postMessage('skipWaiting'); }; };
+    if (reg.waiting && navigator.serviceWorker.controller) show(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing; if (!w) return;
+      w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) show(w); });
+    });
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloading) { reloading = true; location.reload(); } });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  });
+}
+</script>
+</body>
+</html>
